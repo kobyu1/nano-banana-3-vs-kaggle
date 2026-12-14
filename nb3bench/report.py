@@ -296,13 +296,15 @@ def make_figures(runs, summ, refs, split, out: Path, main, baseline) -> list[tup
         ax.errorbar(s["score"], i, xerr=[[s["score"] - s["ci_lo"]], [s["ci_hi"] - s["score"]]],
                     fmt=col[n][1], color=col[n][0], ms=8, lw=2, capsize=3)
         ax.text(min(s["ci_hi"], 1.0) + 0.012, i, f"{s['score']:.3f}", va="center", color=INK, fontsize=9)
-    split_refs = [r for r in refs if r.get("split") == split and r.get("score") is not None]
-    for j, r in enumerate(split_refs):
-        ax.axvline(r["score"], color=INK2, lw=1, ls=(0, (4, 3)))
-        ax.text(r["score"], len(names) - 0.45 + 0.32 * j, f"{r['name']} {r['score']:.3f}",
-                ha="right", va="bottom", color=INK2, fontsize=8)
+    split_refs = sorted((r for r in refs if r.get("split") == split and r.get("score") is not None),
+                        key=lambda r: -r["score"])
+    for r in split_refs:
+        ax.axvline(r["score"], color=INK2, lw=1, ls=(0, (4, 3)), zorder=0)
+    if split_refs:
+        ax.text(1.02, 1.0, "Reference scores (dashed)\n" + "\n".join(f"{r['score']:.3f}  {r['name']}" for r in split_refs),
+                transform=ax.transAxes, va="top", ha="left", fontsize=8, color=INK2, linespacing=1.6)
     ax.set_yticks(range(len(names)), names)
-    ax.set_ylim(-0.6, len(names) - 0.4 + 0.32 * max(len(split_refs), 1))
+    ax.set_ylim(-0.6, len(names) - 0.4)
     ax.invert_yaxis()
     ax.set_xlim(0, 1.08)
     ax.set_xlabel("DSB 2018 score (mean precision over IoU 0.50-0.95)")

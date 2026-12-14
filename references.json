@@ -1,0 +1,58 @@
+{
+  "note": "Every score here must carry a URL and a quoted source line. Entries with score null are known to exist but were not verified; they are listed in the report and not drawn in figures.",
+  "pricing": {
+    "source": "https://aistudio.google.com/docs/pricing",
+    "read_on": "2026-12-14",
+    "tier": "standard",
+    "input_per_mtok": 1.5,
+    "image_output_per_mtok": 30.0,
+    "thinking_per_mtok": 7.5,
+    "per_image_1k": 0.0336,
+    "per_image_2k": 0.0504
+  },
+  "references": [
+    {
+      "name": "1st, [ods.ai] topcoders",
+      "split": "stage2",
+      "score": 0.6316,
+      "status": "verified",
+      "source": "Caicedo et al. 2019, Table 1 (Europe PMC full text)",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6919559/fullTextXML",
+      "quote": "[ods.ai] topcoders 32x U-Net/FPN 0.6316 0.7120 77.62 22.38 14.55"
+    },
+    {
+      "name": "2nd, Jacobkie",
+      "split": "stage2",
+      "score": 0.6147,
+      "status": "verified",
+      "source": "Caicedo et al. 2019, Table 1 (Europe PMC full text)",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6919559/fullTextXML",
+      "quote": "Jacobkie 1x FC-FPN 0.6147 0.6987 69.14 30.86 15.04"
+    },
+    {
+      "name": "3rd, Deep Retina",
+      "split": "stage2",
+      "score": 0.6141,
+      "status": "verified",
+      "source": "Caicedo et al. 2019, Table 1 (Europe PMC full text)",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6919559/fullTextXML",
+      "quote": "Deep Retina 1x Mask-RCNN 0.6141 0.7008 68.07 31.93 10.90"
+    },
+    {
+      "name": "CellProfiler, hand-tuned per image type",
+      "split": "stage2",
+      "score": 0.5281,
+      "status": "verified",
+      "source": "Caicedo et al. 2019, Table 1 (Europe PMC full text)",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6919559/fullTextXML",
+      "quote": "CellProfiler a - 0.5281 0.6280 59.35 40.65 39.55"
+    },
+    {
+      "name": "Public leaderboard, 1st",
+      "split": "stage1_test",
+      "score": null,
+      "status": "not verified: leaderboard page not machine-readable; no published source found",
+      "url": "https://www.kaggle.com/competitions/data-science-bowl-2018/leaderboard"
+    }
+  ]
+}

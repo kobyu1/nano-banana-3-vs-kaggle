@@ -90,15 +90,12 @@ python -m nb3bench.cli predict --model nb3 --tag nb3_custom --prompt-file prompt
 
 ### Comparing with the leaderboard
 
-Reference scores live in `references.json`, each with a URL and a quoted source line. Take them from the [competition leaderboard](https://www.kaggle.com/competitions/data-science-bowl-2018/leaderboard) and from Caicedo et al., *Nature Methods* 2019. Note which split each score is on:
+Reference scores live in `references.json`, each with a URL and a quoted source line.
 
-- Kaggle's **public** leaderboard was scored on stage1_test.
-- The **private** leaderboard was scored on the stage2 images that are not marked "Ignored".
+- **stage2** is the leaderboard split. The 106 scored images are the ones the final private leaderboard used, and Caicedo et al. 2019 publish the top scores (first place 0.6316).
+- **stage1_test** is the development split. No stage 1 leaderboard score could be verified, so it has no leaderboard line.
 
-Compare like with like:
-
-- stage1_test results go next to stage1 / public leaderboard numbers.
-- stage2 results go next to the private leaderboard.
+Compare like with like: never put a stage 1 score next to a stage 2 reference.
 
 ## Cost
 
