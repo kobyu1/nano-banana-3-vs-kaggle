@@ -4,7 +4,7 @@
 
 ## Abstract
 
-Nano Banana 3 (`gemini-nano-banana-3`) is an image generation model that can be prompted to draw an instance segmentation map. This report tests that capability on a task with a public ground truth and a historical human benchmark: nucleus instance segmentation from the 2018 Data Science Bowl. The model receives each image once, with one fixed prompt, and no examples. Its colour-coded output is decoded into instance masks and scored with the competition's own metric on two splits: the 65 stage 1 test images, used for development and diagnosis, and the 106 scored stage 2 images, used for the comparison with the final leaderboard. The result is compared with SAM 3 prompted with text, with a training-free classical baseline, and with published stage 2 scores. Beyond the headline score, the report separates counting errors from outline errors, and tests six hypotheses about where a model that draws its answer should fail.
+Nano Banana 3 (`gemini-nano-banana-3`) is an image generation model that can be prompted to draw an instance segmentation map. This report tests that capability on a task with a public ground truth and a historical human benchmark: nucleus instance segmentation from the 2018 Data Science Bowl. The model receives each image once, with one fixed prompt, and no examples. Its colour-coded output is decoded into instance masks and scored with the competition's own metric on two splits: the 65 stage 1 test images, used for development and diagnosis, and the 106 scored stage 2 images, used for the comparison with the final leaderboard. The result is compared with SAM 3 prompted with text, with Cellpose-SAM as a trained specialist, with a training-free classical baseline, and with published stage 2 scores. Beyond the headline score, the report separates counting errors from outline errors, and tests six hypotheses about where a model that draws its answer should fail.
 
 ## 1. Why
 
@@ -23,7 +23,7 @@ Nano Banana 3 does not output masks. It outputs a picture. Whether a picture is 
 ### 2.1 Research questions
 
 - **RQ1.** What score does Nano Banana 3 reach, zero-shot, on the stage 1 test set under the official metric?
-- **RQ2.** How does that compare with SAM 3, with a classical baseline, and with the 2018 leaderboard on the same split?
+- **RQ2.** How does that compare with SAM 3, with a trained specialist (Cellpose-SAM), with a classical baseline, and with the 2018 leaderboard on the same split?
 - **RQ3.** Where are the points lost: missed nuclei, invented nuclei, merged neighbours, split nuclei, or loose outlines?
 - **RQ4.** Which settings move the score: output resolution, input upscaling, thinking level?
 
@@ -38,7 +38,7 @@ Each hypothesis is stated so that the data can contradict it. The tests are fixe
 | H3 | The score falls and merges rise as the number of nuclei in an image rises. | Crowded scenes need many distinct colours and thin gaps. Both are hard to render. | Spearman correlation of nuclei count with score, and with merges per nucleus. |
 | H4 | Scores are lower on non-fluorescence images. | Stained tissue has textured backgrounds and low contrast between nucleus and surroundings. | Mann-Whitney U, one-sided. |
 | H5 | Small nuclei are missed more often than large ones. | A nucleus of 30 pixels in a 256-pixel image is a few output pixels wide. | Mann-Whitney U on the areas of missed and found nuclei, one-sided. |
-| H6 | Higher output resolution, or a larger input, improves recall of nuclei under 150 pixels. | If H5 is a resolution effect, more pixels should reduce it. | Paired Wilcoxon on per-image small-nucleus recall between two settings, one-sided. |
+| H6 | Higher output resolution, or a larger input, improves recall of nuclei under 150 pixels. | If H5 is a resolution effect, more pixels should reduce it. | Paired Wilcoxon on per-image small-nucleus recall between two settings, one-sided, on the 10 training images of the sweep ([RESULTS_sweep.md](RESULTS_sweep.md)). Low power. |
 
 ## 3. How
 
@@ -48,7 +48,7 @@ BBBC038v1, stage 1 test: 65 images with run-length encoded masks in `stage1_solu
 
 Stage 2 test: 3,019 images were distributed, of which 106 were scored on the final private leaderboard; the rest are marked `Ignored` in `stage2_solution_final.csv` and are skipped. The 106 scored images contain 3,716 nuclei. By the same heuristic, 84 are fluorescence, 21 stained tissue and 1 brightfield.
 
-The two splits have different roles. Stage 1 test is the development split: settings are chosen and hypotheses H1 to H6 are tested there. Stage 2 is the leaderboard split: the chosen setting is run once and compared with published scores.
+The two splits have different roles. Stage 1 test is the diagnosis split: hypotheses H1 to H5 are tested there. Settings are chosen on stage1_train, never on a test split. Stage 2 is the leaderboard split: the chosen setting is run once and compared with published scores.
 
 ### 3.2 Metric
 
@@ -65,7 +65,9 @@ The image score is the mean over *t* = 0.50, 0.55, …, 0.95. The dataset score 
 | Run | System | Input | Training on this task |
 |---|---|---|---|
 | `nb3` | Nano Banana 3 through the Gemini Interactions API, `v1beta` | image + one prompt | none |
-| `sam3` | SAM 3 (`facebook/sam3`), text prompt "cell nucleus" | image + text | none |
+| `sam3_prereg` | SAM 3 (`facebook/sam3`), text prompt "cell nucleus", score threshold 0.4, as pre-registered | image + text | none |
+| `sam3` | SAM 3, prompt and threshold chosen on 24 training images (Section 3.4) | image + text | none; two settings chosen on training data |
+| `cellpose` | Cellpose-SAM (`cpsam_v2`), default settings | image | supervised on microscopy instance masks; whether DSB 2018 is among them is not verified |
 | `classical` | Otsu threshold, then a distance-transform seed split | image | none, no parameters fitted |
 | leaderboard | Kaggle teams, 2018 | — | months, supervised |
 
@@ -82,13 +84,15 @@ Images are upscaled with nearest-neighbour sampling so the long side is 1024 pix
 ### 3.4 Procedure
 
 1. Three-image smoke test. Inspect the raw pictures for flat colours and alignment.
-2. Settings sweep on the first 10 images, one factor at a time against the default (1K output, thinking `high`, input long side 1024): 2K output, thinking `medium`, input long side 2048. The setting with the highest mean score on those 10 images is chosen.
+2. Settings sweep on the first 10 images of **stage1_train**, one factor at a time against the default (1K output, thinking `high`, input long side 1024): 2K output, thinking `medium`, input long side 2048. The setting with the highest mean score on those 10 images is chosen.
 3. Full run on 65 images with the best setting from step 2.
-4. SAM 3 on the same 65 images.
+4. SAM 3 on the same 65 images, twice: the pre-registered setting, and a setting chosen on training images (below).
 5. `nb3bench report` for stage 1 test.
 6. One run of the chosen setting, and of SAM 3, on the 106 scored stage 2 images. `nb3bench report --split stage2 --out RESULTS_stage2.md`.
 
-Step 2 selects a setting on 10 of the 65 stage 1 images. This is a small leak for the stage 1 score, so the report also gives the default setting (1K, `high`, 1024), which was chosen before any call. The stage 2 score is not affected: no setting is chosen on stage 2.
+No setting is chosen on a test split. Choices are made on stage1_train, the 670 training images of the competition, which have public masks and do not overlap either test split.
+
+**Protocol deviation for SAM 3.** The pre-registered prompt "cell nucleus" produced no instances on the first three stage 1 test images. The cause is SAM 3's image-level presence score: final instance scores are query scores multiplied by the probability that the prompted concept is present in the image, and for "cell nucleus" on a fluorescence image that probability was 0.19, so every instance fell below the 0.4 threshold. The prompt "cell" on the same image gave a presence of 0.99. Because this was seen on test images, the prompt was not changed by hand. Instead, four prompts ("cell nucleus", "nucleus", "nuclei", "cell") and five thresholds (0.1 to 0.5) were scored on a stratified random sample of 24 stage1_train images, and the best pair was run once on each test split (`scripts/sam3_select.py`, results in `runs/stage1_train/sam3_select.json`). The pre-registered setting is reported alongside as `sam3_prereg`. The hypotheses use `sam3`.
 
 ### 3.5 Analysis
 
@@ -111,6 +115,8 @@ Only like is compared with like. Stage 1 test results stand next to stage 1 numb
 - **Prompt sensitivity.** One prompt was written in advance. A better prompt may exist. The result is a lower bound on what prompting can reach, and an upper bound on nothing.
 - **Decoder dependence.** The score is of the model plus the decoder. Decoder failures, such as two nuclei painted in near-identical colours that touch, are charged to the model.
 - **SAM 3 instance cap.** SAM 3 returns at most 200 instances per image. Images with more nuclei than that exist in both splits (up to 329 in stage 1 test), so its recall there is bounded below 1 by design.
+- **Cellpose-SAM is not a zero-shot model.** It is a specialist trained on microscopy instance masks. Whether its training collection contains BBBC038 images could not be established from its documentation, and its preprint could not be read during this work. It is reported as a reference for what a trained specialist reaches today, not as a fair zero-shot competitor.
+- **SAM 3 prompt choice.** See the protocol deviation in Section 3.4. The choice used training images only, but it was prompted by an observation on three test images.
 - **Heuristic image types.** H4 depends on a colour heuristic. It was checked by eye on this split only.
 - **Small sample for some tests.** There are 12 stained-tissue images. H4 has low power.
 
@@ -202,7 +208,7 @@ To be completed from Section 5 once `nb3` and `sam3` exist. The reading rules ar
 - **H2.** If supported, the gap to trained models is an outline problem. Check Figure 7: the matched-IoU distribution should sit lower for `nb3`.
 - **H3.** Requires both correlations. If only the score falls with density but merges do not rise, the cause is misses, not merging.
 - **H4, H5.** Read with the group sizes. A non-significant H4 with 12 images is not evidence of no difference.
-- **H6.** Needs the sweep runs passed as `--compare HIGH:LOW`.
+- **H6.** Tested on the 10-image training sweep, in RESULTS_sweep.md. With 10 images only a large effect can show.
 
 ### 6.1 What the classical baseline already shows
 
@@ -245,7 +251,7 @@ python -m nb3bench.cli predict --model nb3 --split stage1_test
 pip install -r requirements-sam3.txt # gated weights: request access to facebook/sam3 first
 python -m nb3bench.cli predict --model sam3 --split stage1_test
 python -m nb3bench.cli report --split stage1_test --main nb3 --baseline sam3 \
-    --compare nb3_2k:nb3 --compare nb3_up2048:nb3
+    
 
 # leaderboard split (290 MB download; 106 scored images)
 python -m nb3bench.cli download --split stage2
@@ -255,7 +261,7 @@ python -m nb3bench.cli report --split stage2 --out RESULTS_stage2.md
 
 `report` rewrites Section 5 and the files under `figures/`.
 
-The whole protocol, resumable, is also scripted: `scripts/run_protocol.sh smoke`, then `scripts/run_protocol.sh all`. With SAM 3 on 4 CPU cores, expect about 14 seconds per image, 40 minutes for both splits.
+The whole protocol, resumable, is also scripted: `scripts/run_protocol.sh smoke`, then `scripts/run_protocol.sh all`. On 4 CPU cores, SAM 3 takes about 25 seconds per image and Cellpose-SAM 10 to 16 seconds; both splits together take about 75 and 40 minutes.
 
 ## References
 
