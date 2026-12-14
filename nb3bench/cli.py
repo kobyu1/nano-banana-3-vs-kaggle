@@ -62,6 +62,11 @@ def cmd_predict(a):
 
                 labels = sam3.segment(img, text=a.text)
                 rec.update(latency_s=time.time() - t0)
+            elif a.model == "cellpose":
+                from . import cellpose_model
+
+                labels = cellpose_model.segment(img)
+                rec.update(latency_s=time.time() - t0)
             else:
                 from . import classical
 
@@ -157,7 +162,7 @@ def main():
     d.add_argument("--split", default="stage1_test", choices=list(data.FILES))
 
     r = sub.add_parser("predict"); r.set_defaults(fn=cmd_predict)
-    r.add_argument("--model", choices=["nb3", "sam3", "classical"], required=True)
+    r.add_argument("--model", choices=["nb3", "sam3", "cellpose", "classical"], required=True)
     r.add_argument("--split", default="stage1_test", choices=list(data.FILES))
     r.add_argument("--limit", type=int)
     r.add_argument("--tag", help="run name, to keep several settings side by side")
