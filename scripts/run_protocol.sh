@@ -46,7 +46,7 @@ flags_for() {
 nb3() {
   data
   sweep
-  best=$(python scripts/pick_best.py stage1_test nb3_1k nb3_2k nb3_medium nb3_up2048)
+  best=$(PYTHONPATH=. python scripts/pick_best.py stage1_test nb3_1k nb3_2k nb3_medium nb3_up2048)
   echo "$best" > runs/stage1_test/chosen_setting.txt
   echo "chosen setting: $best"
   # shellcheck disable=SC2046
