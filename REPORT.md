@@ -82,7 +82,7 @@ Images are upscaled with nearest-neighbour sampling so the long side is 1024 pix
 ### 3.4 Procedure
 
 1. Three-image smoke test. Inspect the raw pictures for flat colours and alignment.
-2. Settings sweep on the first 10 images: 1K against 2K output, thinking `medium` against `high`, input long side 1024 against 2048.
+2. Settings sweep on the first 10 images, one factor at a time against the default (1K output, thinking `high`, input long side 1024): 2K output, thinking `medium`, input long side 2048. The setting with the highest mean score on those 10 images is chosen.
 3. Full run on 65 images with the best setting from step 2.
 4. SAM 3 on the same 65 images.
 5. `nb3bench report` for stage 1 test.
@@ -110,6 +110,7 @@ Only like is compared with like. Stage 1 test results stand next to stage 1 numb
 - **One sample per image.** The model is stochastic. One call per image does not show run-to-run variance. The confidence interval covers variation between images only.
 - **Prompt sensitivity.** One prompt was written in advance. A better prompt may exist. The result is a lower bound on what prompting can reach, and an upper bound on nothing.
 - **Decoder dependence.** The score is of the model plus the decoder. Decoder failures, such as two nuclei painted in near-identical colours that touch, are charged to the model.
+- **SAM 3 instance cap.** SAM 3 returns at most 200 instances per image. Images with more nuclei than that exist in both splits (up to 329 in stage 1 test), so its recall there is bounded below 1 by design.
 - **Heuristic image types.** H4 depends on a colour heuristic. It was checked by eye on this split only.
 - **Small sample for some tests.** There are 12 stained-tissue images. H4 has low power.
 
@@ -229,7 +230,7 @@ These are conditional. Each is to be kept or struck once Section 5 is complete.
 
 Prices from the Gemini API pricing page, read on 2026-12-14, standard tier: input $1.50 per million tokens, image output $30.00 per million tokens, which is $0.0336 per 1K image and $0.0504 per 2K image, and thinking output $7.50 per million tokens. Thinking tokens are billed, so a call with `thinking_level: high` costs more than the per-image price. The batch tier is half of each price.
 
-At list price, the image output alone is about $2.2 for the 65 stage 1 images at 1K, about $3.6 for the 106 stage 2 images at 1K or $5.3 at 2K, and about $1.5 to $2 for the six-setting sweep on 10 images. Input and thinking tokens come on top and are not known in advance. `calls.jsonl` logs token usage per call, and Section 5 reports the estimated spend per run from those logs.
+At list price, the image output alone is about $2.2 for the 65 stage 1 images at 1K, about $3.6 for the 106 stage 2 images at 1K or $5.3 at 2K, and about $1.4 for the four-setting sweep on 10 images. Input and thinking tokens come on top and are not known in advance. `calls.jsonl` logs token usage per call, and Section 5 reports the estimated spend per run from those logs.
 
 SAM 3 and the classical baseline have no cost per image.
 
@@ -253,6 +254,8 @@ python -m nb3bench.cli report --split stage2 --out RESULTS_stage2.md
 ```
 
 `report` rewrites Section 5 and the files under `figures/`.
+
+The whole protocol, resumable, is also scripted: `scripts/run_protocol.sh smoke`, then `scripts/run_protocol.sh all`. With SAM 3 on 4 CPU cores, expect about 14 seconds per image, 40 minutes for both splits.
 
 ## References
 

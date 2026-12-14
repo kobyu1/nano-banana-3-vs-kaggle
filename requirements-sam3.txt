@@ -1,3 +1,4 @@
 torch>=2.4
 transformers>=4.57
 accelerate>=1.0
+torchvision>=0.19

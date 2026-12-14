@@ -1,7 +1,8 @@
 """SAM 3 baseline: text-prompted instance segmentation via transformers.
 
 facebook/sam3 is gated on Hugging Face: request access and run
-`huggingface-cli login` first. A GPU is strongly recommended.
+`huggingface-cli login` first. On 4 CPU cores one image takes about 14 s.
+The model returns at most 200 instances per image.
 """
 from __future__ import annotations
 
