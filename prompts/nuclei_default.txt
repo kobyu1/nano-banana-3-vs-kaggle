@@ -1,0 +1,1 @@
+Generate an instance segmentation map of every cell nucleus in this microscopy image. Paint each nucleus as one flat, solid colour that is unique to that nucleus, and paint everything else pure black. Separate touching nuclei with different colours. No gradients, outlines, text, shading or other changes. Keep the map pixel-aligned with the input.
