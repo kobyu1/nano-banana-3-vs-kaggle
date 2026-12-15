@@ -8,15 +8,25 @@ This repo re-runs a past Kaggle instance segmentation competition, the **2018 Da
 
 ## Status
 
-**The model runs have not been done yet.** No Nano Banana 3 or SAM 3 number exists in this repository. What exists is the full pipeline, the pre-registered protocol, verified leaderboard references and a training-free baseline.
+**SAM 3, Cellpose-SAM and a classical baseline are done on both splits. Nano Banana 3 is pending a Gemini API key.**
 
 | | stage1_test (65 images) | stage2 (106 scored images) |
 |---|---|---|
-| Nano Banana 3 | pending: needs a Gemini API key | pending |
-| SAM 3, text prompt | pending: needs access to `facebook/sam3` | pending |
-| Classical baseline (Otsu + seed split) | 0.280 (95% CI 0.219–0.344) | 0.425 (95% CI 0.377–0.474) |
-| CellProfiler, hand-tuned per image type | — | 0.528 |
+| Nano Banana 3 | pending | pending |
+| SAM 3, zero-shot, prompt "cell" chosen on training images | 0.310 (95% CI 0.255–0.363) | 0.570 (0.522–0.617) |
+| SAM 3, zero-shot, pre-registered prompt "cell nucleus" | 0.033 (0.001–0.075) | 0.154 (0.098–0.214) |
+| Cellpose-SAM, trained specialist | 0.483 (0.432–0.532) | 0.588 (0.542–0.632) |
+| Classical baseline, Otsu + seed split | 0.280 (0.219–0.344) | 0.425 (0.377–0.474) |
+| CellProfiler, hand-tuned per image type, 2018 | — | 0.528 |
 | 2018 leaderboard, 3rd / 2nd / 1st | not verified | 0.614 / 0.615 / 0.632 |
+
+What the completed runs already show:
+
+- **A free zero-shot model beats the 2018 hand-tuned pipeline but not the 2018 podium.** SAM 3 scores 0.570 on the leaderboard split, between CellProfiler (0.528) and third place (0.614).
+- **Two words in the prompt decide whether SAM 3 works.** "cell nucleus" scores 0.03 to 0.15; "cell" scores 0.31 to 0.57. SAM 3's presence head judges "cell nucleus" absent from most fluorescence images.
+- **SAM 3 misses small nuclei; its outlines are the tightest of all methods.** Recall under 50 pixels is 0.04 on stage 1 test, against 0.86 above 1,000 pixels.
+
+Details: [REPORT.md](REPORT.md), Section 6.2.
 
 Stage 2 references are from Table 1 of Caicedo et al. 2019; sources and quoted lines are in [`references.json`](references.json). Stage 2 figures and tables: [RESULTS_stage2.md](RESULTS_stage2.md).
 
@@ -31,6 +41,7 @@ references.json        leaderboard scores and API prices, each with a source
 scripts/
   run_protocol.sh      the whole protocol: smoke | nb3 | sam3 | report | all
   pick_best.py         picks the sweep setting with the highest mean score
+  sam3_select.py       chooses the SAM 3 prompt and threshold on training images
 nb3bench/
   cli.py               download, predict, evaluate, overlay, report
   data.py              BBBC038 download and loading (RLE → label maps)
@@ -38,10 +49,13 @@ nb3bench/
   decode.py            colour-coded picture → instance label map
   nano_banana.py       Gemini Interactions API call
   sam3.py              SAM 3 baseline through transformers
+  cellpose_model.py    Cellpose-SAM, trained specialist reference
   classical.py         training-free baseline
   analysis.py          error types, size bins, bootstrap intervals
   report.py            figures, tables, hypothesis tests, REPORT.md splice
 prompts/               the fixed prompt
+notebooks/             try Nano Banana 3 on one image (Colab)
+results/               small result files kept in git, e.g. the SAM 3 prompt selection
 figures/               generated charts, per split
 tests/                 pytest suite (11 tests)
 ```
