@@ -4,7 +4,8 @@
 #
 #   scripts/run_protocol.sh smoke   # 3 Nano Banana 3 calls, then stop and look at the pictures
 #   scripts/run_protocol.sh nb3     # sweep, stage 1 full run, stage 2 run
-#   scripts/run_protocol.sh sam3    # SAM 3 on both splits (about 14 s per image on 4 CPU cores)
+#   scripts/run_protocol.sh sam3    # SAM 3 prompt selection on training images, then both splits (~25 s/image on 4 CPU cores)
+#   scripts/run_protocol.sh cellpose  # Cellpose-SAM on both splits (~10-16 s/image)
 #   scripts/run_protocol.sh report  # rewrite REPORT.md section 5 and RESULTS_stage2.md
 #   scripts/run_protocol.sh all     # nb3, sam3, report
 set -euo pipefail
@@ -27,11 +28,12 @@ smoke() {
   echo "Inspect runs/stage1_test/nb3_1k/raw and overlay before spending more."
 }
 
-sweep() {  # one factor at a time, first 10 images; nb3_1k is the pre-registered default
-  cli predict --model nb3 --split stage1_test --limit 10 --tag nb3_1k
-  cli predict --model nb3 --split stage1_test --limit 10 --tag nb3_2k     --image-size 2K
-  cli predict --model nb3 --split stage1_test --limit 10 --tag nb3_medium --thinking medium
-  cli predict --model nb3 --split stage1_test --limit 10 --tag nb3_up2048 --upscale 2048
+sweep() {  # one factor at a time, first 10 TRAINING images; nb3_1k is the pre-registered default
+  cli download --split stage1_train
+  cli predict --model nb3 --split stage1_train --limit 10 --tag nb3_1k
+  cli predict --model nb3 --split stage1_train --limit 10 --tag nb3_2k     --image-size 2K
+  cli predict --model nb3 --split stage1_train --limit 10 --tag nb3_medium --thinking medium
+  cli predict --model nb3 --split stage1_train --limit 10 --tag nb3_up2048 --upscale 2048
 }
 
 flags_for() {
@@ -46,7 +48,7 @@ flags_for() {
 nb3() {
   data
   sweep
-  best=$(PYTHONPATH=. python scripts/pick_best.py stage1_test nb3_1k nb3_2k nb3_medium nb3_up2048)
+  best=$(PYTHONPATH=. python scripts/pick_best.py stage1_train nb3_1k nb3_2k nb3_medium nb3_up2048)
   echo "$best" > runs/stage1_test/chosen_setting.txt
   echo "chosen setting: $best"
   # shellcheck disable=SC2046
@@ -61,13 +63,27 @@ nb3() {
 
 sam3() {
   data
-  cli predict --model sam3 --split stage1_test
-  cli predict --model sam3 --split stage2
+  cli download --split stage1_train
+  [ -f runs/stage1_train/sam3_select.json ] || PYTHONPATH=. python scripts/sam3_select.py --n 24
+  read -r text thr < <(python -c "import json;b=json.load(open('runs/stage1_train/sam3_select.json'))['best'];print(b['prompt'].replace(' ','_'),b['threshold'])")
+  text=${text//_/ }
+  for split in stage1_test stage2; do
+    cli predict --model sam3 --split $split --tag sam3 --text "$text" --sam3-threshold "$thr"
+    cli predict --model sam3 --split $split --tag sam3_prereg
+  done
+}
+
+cellpose() {
+  data
+  cli predict --model cellpose --split stage1_test
+  cli predict --model cellpose --split stage2
 }
 
 report() {
-  cli report --split stage1_test --main nb3 --baseline sam3 \
-      --compare nb3_2k:nb3_1k --compare nb3_up2048:nb3_1k
+  cli report --split stage1_test --main nb3 --baseline sam3
+  # H6 is tested on the sweep, which runs on training images
+  cli report --split stage1_train --main nb3_1k --baseline nb3_2k \
+      --compare nb3_2k:nb3_1k --compare nb3_up2048:nb3_1k --out RESULTS_sweep.md
   cli report --split stage2 --main nb3 --baseline sam3 --out RESULTS_stage2.md
 }
 
@@ -75,7 +91,8 @@ case "${1:-}" in
   smoke) smoke ;;
   nb3) nb3 ;;
   sam3) sam3 ;;
+  cellpose) cellpose ;;
   report) report ;;
-  all) nb3; sam3; report ;;
+  all) nb3; sam3; cellpose; report ;;
   *) sed -n '2,10p' "$0"; exit 1 ;;
 esac

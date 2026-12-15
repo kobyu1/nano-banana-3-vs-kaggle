@@ -1,0 +1,157 @@
+{
+ "images": [
+  "7f38885521586fc6011bef1314a9fb2aa1e4935bd581b2991e1d963395eab770",
+  "ce88df7356d9d4a8d5944a93768f4c4b593de2d35616f7448c2b37b9fd60dd1f",
+  "1400420310c9094361a8a243545187f1d4c2365e081b3bb08c5fa29c7491a55b",
+  "7f2b154541166210f468d89bb0a7184f10e51168a181dbb8b686c14654ffa317",
+  "f728de04267283f0b4daab9a840e7433b2c6034baf195fd526850439c9297687",
+  "ec031f176dafe0b36547068ce42eab39428ec7995dac1b3ea52d1db79b61fdeb",
+  "c53326fe49fc26b7fe602b9d8c0c2da2cb157690b44c2b9351a93f8d9bd8043d",
+  "97158b2fe38783d88d4e44ba1b7bc6c84f225f8b35fcccc2f9265c65f14e7c8b",
+  "e66a97b2c77f3d66a7d3cebbc6a36c8c6259368a397f7b67647ed80ad53aa776",
+  "b1a239838c7dbb34ffea851ad537899f24da62f4e3f3fd6d835ff7b922f27313",
+  "68f833de9f8c631cedd7031b8ed9b908c42cbbc1e14254722728a8b7d596fd4c",
+  "f4c4db3df4ff0de90f44b027fc2e28c16bf7e5c75ea75b0a9762bbb7ac86e7a3",
+  "431b9b0c520a28375b5a0c18d0a5039dd62cbca7c4a0bcc25af3b763d4a81bec",
+  "8cdbdda8b3a64c97409c0160bcfb06eb8e876cedc3691aa63ca16dbafae6f948",
+  "4327d27591871e9c8d317071a390d1b3dcedad05a9746175b005c41ea0d797b2",
+  "2c840a94d216f5ef4e499b53ae885e9b022cbf639e004ec788436093837823b2",
+  "7aae06bc4558829473071defec0b7ab3bfa9c5005548a13da95596bb6a66d105",
+  "ff599c7301daa1f783924ac8cbe3ce7b42878f15a39c2d19659189951f540f48",
+  "45c3bdef1819ba7029990e159f61543ed25781d13fb4dc5d4de52e803debd7d3",
+  "9bf9f3dcadeb152a9a26b23e2fb199dcf9b2b17660b1646326f5b10cbf51eaee",
+  "2dd9d8c797fc695665326fc8fd0eb5cd292139fa478ccb5acb7fb352f7030063",
+  "c0152b1a260e71f9823d17f4fbb4bf7020d5dce62b4a12b3099c1c8e52a1c43a",
+  "13f2bec0a24c70345372febb14c4352877b1b6c1b01896246048e83c345c0914",
+  "b0e35e06b85da49bfe3ea737711a72b551a6add446e30eabb01aa683a79873c5",
+  "57bd029b19c1b382bef9db3ac14f13ea85e36a6053b92e46caedee95c05847ab"
+ ],
+ "table": [
+  {
+   "prompt": "cell nucleus",
+   "threshold": 0.1,
+   "mean": 0.14233930775272505,
+   "n": 25
+  },
+  {
+   "prompt": "cell nucleus",
+   "threshold": 0.2,
+   "mean": 0.07407831942614551,
+   "n": 25
+  },
+  {
+   "prompt": "cell nucleus",
+   "threshold": 0.3,
+   "mean": 0.07122703505644683,
+   "n": 25
+  },
+  {
+   "prompt": "cell nucleus",
+   "threshold": 0.4,
+   "mean": 0.041951515151515156,
+   "n": 25
+  },
+  {
+   "prompt": "cell nucleus",
+   "threshold": 0.5,
+   "mean": 0.03266666666666667,
+   "n": 25
+  },
+  {
+   "prompt": "nucleus",
+   "threshold": 0.1,
+   "mean": 0.12908768052826544,
+   "n": 25
+  },
+  {
+   "prompt": "nucleus",
+   "threshold": 0.2,
+   "mean": 0.0803262336887683,
+   "n": 25
+  },
+  {
+   "prompt": "nucleus",
+   "threshold": 0.3,
+   "mean": 0.017716450216450217,
+   "n": 25
+  },
+  {
+   "prompt": "nucleus",
+   "threshold": 0.4,
+   "mean": 0.005818181818181818,
+   "n": 25
+  },
+  {
+   "prompt": "nucleus",
+   "threshold": 0.5,
+   "mean": 0.0,
+   "n": 25
+  },
+  {
+   "prompt": "nuclei",
+   "threshold": 0.1,
+   "mean": 0.1423471695836129,
+   "n": 25
+  },
+  {
+   "prompt": "nuclei",
+   "threshold": 0.2,
+   "mean": 0.14271502434510513,
+   "n": 25
+  },
+  {
+   "prompt": "nuclei",
+   "threshold": 0.3,
+   "mean": 0.1454820940441244,
+   "n": 25
+  },
+  {
+   "prompt": "nuclei",
+   "threshold": 0.4,
+   "mean": 0.11615427137029552,
+   "n": 25
+  },
+  {
+   "prompt": "nuclei",
+   "threshold": 0.5,
+   "mean": 0.06869595005662196,
+   "n": 25
+  },
+  {
+   "prompt": "cell",
+   "threshold": 0.1,
+   "mean": 0.1827540037215159,
+   "n": 25
+  },
+  {
+   "prompt": "cell",
+   "threshold": 0.2,
+   "mean": 0.29774581241704434,
+   "n": 25
+  },
+  {
+   "prompt": "cell",
+   "threshold": 0.3,
+   "mean": 0.3561975803562355,
+   "n": 25
+  },
+  {
+   "prompt": "cell",
+   "threshold": 0.4,
+   "mean": 0.3716323661516895,
+   "n": 25
+  },
+  {
+   "prompt": "cell",
+   "threshold": 0.5,
+   "mean": 0.3666018669285947,
+   "n": 25
+  }
+ ],
+ "best": {
+  "prompt": "cell",
+  "threshold": 0.4,
+  "mean": 0.3716323661516895,
+  "n": 25
+ }
+}

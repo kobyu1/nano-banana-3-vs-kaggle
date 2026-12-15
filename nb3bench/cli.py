@@ -60,7 +60,12 @@ def cmd_predict(a):
             elif a.model == "sam3":
                 from . import sam3
 
-                labels = sam3.segment(img, text=a.text)
+                labels = sam3.segment(img, text=a.text, threshold=a.sam3_threshold)
+                rec.update(latency_s=time.time() - t0)
+            elif a.model == "cellpose":
+                from . import cellpose_model
+
+                labels = cellpose_model.segment(img)
                 rec.update(latency_s=time.time() - t0)
             else:
                 from . import classical
@@ -157,7 +162,7 @@ def main():
     d.add_argument("--split", default="stage1_test", choices=list(data.FILES))
 
     r = sub.add_parser("predict"); r.set_defaults(fn=cmd_predict)
-    r.add_argument("--model", choices=["nb3", "sam3", "classical"], required=True)
+    r.add_argument("--model", choices=["nb3", "sam3", "cellpose", "classical"], required=True)
     r.add_argument("--split", default="stage1_test", choices=list(data.FILES))
     r.add_argument("--limit", type=int)
     r.add_argument("--tag", help="run name, to keep several settings side by side")
@@ -167,6 +172,7 @@ def main():
     r.add_argument("--min-area", type=int, default=12)
     r.add_argument("--prompt-file")
     r.add_argument("--text", default="cell nucleus", help="SAM 3 text prompt")
+    r.add_argument("--sam3-threshold", type=float, default=0.4, help="SAM 3 instance score threshold")
 
     e = sub.add_parser("evaluate"); e.set_defaults(fn=cmd_evaluate)
     e.add_argument("--split", default="stage1_test", choices=list(data.FILES))
