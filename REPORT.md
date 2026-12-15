@@ -221,7 +221,35 @@ These numbers are real and come from `nb3bench report --main classical`. They de
 
 The consequence for reading the model runs: density, image type and object size are confounded with difficulty for any method. H3 to H5 being supported for Nano Banana 3 would not by itself say anything specific about generative segmentation. The informative comparison is whether its slopes and gaps are larger or smaller than those of SAM 3 and of this baseline.
 
+### 6.2 What SAM 3 and Cellpose-SAM show
+
+These runs are complete on both splits. Numbers are from Section 5 and [RESULTS_stage2.md](RESULTS_stage2.md).
+
+| | stage1_test | stage2 |
+|---|---|---|
+| SAM 3, prompt "cell", chosen on training images | 0.310 (0.255–0.363) | 0.570 (0.522–0.617) |
+| SAM 3, prompt "cell nucleus", pre-registered | 0.033 (0.001–0.075) | see Section 5 |
+| Cellpose-SAM, trained specialist | 0.483 (0.432–0.532) | 0.588 (0.542–0.632) |
+| Classical, no learning | 0.280 (0.219–0.344) | 0.425 (0.377–0.474) |
+| CellProfiler, hand-tuned per image type, 2018 | — | 0.528 |
+| 2018 leaderboard, 3rd / 1st | — | 0.614 / 0.632 |
+
+- **A zero-shot foundation model clears the 2018 classical reference but not the 2018 podium.** On the leaderboard split SAM 3 scores 0.570: 0.04 above the hand-tuned CellProfiler pipeline and 0.04 below third place. The confidence interval (0.522 to 0.617) overlaps both. Cellpose-SAM, which was trained for this kind of image, scores 0.588 and is also below third place.
+- **The wording of the prompt decides whether SAM 3 works at all.** "cell nucleus", the biologically correct term, scores 0.033 on stage 1 test; "cell" scores 0.310. On the 24 training images the spread across four prompts at the chosen threshold is 0.006 to 0.372 (`results/sam3_select.json`). The mechanism is SAM 3's presence head: it multiplies every instance score by the probability that the prompted concept appears in the image, and it judged "cell nucleus" absent from most fluorescence images. Any zero-shot result for SAM 3 on this task is therefore a result for a prompt, and the pre-registered prompt would have reported a failure that is not the model's segmentation ability.
+- **SAM 3 loses on counting small objects, not on outlines.** Its matched pairs have the highest IoU of all methods (0.826 on stage 1 test, 0.864 on stage 2), and its false alarms are the lowest (6 per 100 nuclei). Its losses are misses: 57 per 100 nuclei on stage 1 test. Recall at IoU 0.5 rises with nucleus area from 0.04 under 50 pixels to 0.86 above 1,000 pixels on stage 1 test, and from 0.22 to 0.96 on stage 2. The model resizes every image to 1008 pixels and predicts masks at 288 pixels, so a nucleus of 30 pixels in a 256-pixel image covers only a few mask cells. Stage 1 test has more small nuclei, which explains most of the gap between the two splits.
+- **Instance cap.** SAM 3 returns at most 200 instances. Six stage 1 test images and one stage 2 image have more nuclei than that.
+- **Image type behaves differently from the classical baseline.** SAM 3 scores higher on stained tissue than on fluorescence on stage 1 test (0.409 against 0.287), the reverse of the classical and Cellpose runs. On stage 2 the usual order returns (0.439 against 0.607). With 12 and 21 tissue images, neither difference supports a general claim.
+
+What this implies for Nano Banana 3, before it is run: the bar for an interesting result on stage 2 is 0.57, the level a free, local, zero-shot model already reaches. A score below that would mean the paid model adds nothing for this task. Small-object recall is the most likely place for a difference, since a generated image at 1K or 2K has more pixels per nucleus than SAM 3's 288-pixel masks.
+
 ## 7. Implications
+
+From the completed runs:
+
+- **Test the prompt before trusting a zero-shot score.** For SAM 3, two words decided between 0.03 and 0.31. Choose the prompt on a labelled sample that is not the test set, as done here.
+- **For small objects, upscale or tile before SAM 3.** Its misses concentrate on nuclei under 150 pixels. This is a hypothesis for future work and was not tested here, to avoid tuning on the test splits.
+
+Conditional on the Nano Banana 3 runs:
 
 These are conditional. Each is to be kept or struck once Section 5 is complete.
 
